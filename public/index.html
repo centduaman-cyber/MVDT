@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d30">
+  <title>Student Management | MVDT Express</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2c26;
+      --muted: #758078;
+      --line: #e3e9e4;
+      --paper: #ffffff;
+      --canvas: #f3f6f2;
+      --forest: #173d30;
+      --forest-deep: #102f25;
+      --forest-soft: #e9f2eb;
+      --lime: #c5e58b;
+      --red: #b34343;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+
+    .app-shell { display: grid; min-height: 100vh; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      padding: 25px 17px 18px;
+      background: linear-gradient(180deg, #173d30, #123529 65%, #102f25);
+      color: #fff;
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; padding: 0 9px; text-decoration: none; }
+    .brand-symbol { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.2); border-radius: 13px; background: rgba(255,255,255,.09); color: var(--lime); }
+    .brand-symbol svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .brand-name { display: block; font-size: 14px; font-weight: 850; letter-spacing: .14em; }
+    .brand-caption { display: block; margin-top: 4px; color: rgba(240,248,241,.57); font-size: 8px; font-weight: 750; letter-spacing: .19em; }
+    .sidebar-rule { height: 1px; margin: 30px 9px 25px; background: rgba(255,255,255,.11); }
+    .sidebar-nav { display: grid; gap: 5px; }
+    .nav-link { display: flex; min-height: 43px; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid transparent; border-radius: 11px; color: rgba(240,248,241,.72); font-size: 11px; font-weight: 650; text-decoration: none; transition: background .18s, color .18s; }
+    .nav-link svg { width: 17px; height: 17px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.12); color: #fff; }
+    .nav-link.active svg { color: var(--lime); }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 15px 5px 0; border-top: 1px solid rgba(255,255,255,.12); }
+    .user-copy strong { display: block; font-size: 10px; font-weight: 750; }
+    .user-copy span { display: block; margin-top: 3px; color: rgba(240,248,241,.5); font-size: 9px; }
+
+    .main-content { min-width: 0; padding: 0 clamp(24px, 4vw, 58px) 54px; }
+    .topbar { display: flex; min-height: 76px; align-items: center; justify-content: flex-end; gap: 18px; border-bottom: 1px solid #e2e8e2; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .logout-button { display: inline-flex; min-height: 36px; align-items: center; gap: 8px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #4c5a50; font-size: 10px; font-weight: 700; transition: border-color .18s, background .18s, color .18s; }
+    .logout-button:hover { border-color: #cbd8cd; background: #f9fbf8; color: var(--forest); }
+    .logout-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 36px 0 24px; }
+    .eyebrow { margin: 0 0 9px; color: #63806e; font-size: 9px; font-weight: 850; letter-spacing: .17em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(28px, 3vw, 38px); font-weight: 680; letter-spacing: -.06em; line-height: 1.08; }
+    .new-record-link { display: inline-flex; min-height: 39px; align-items: center; gap: 8px; padding: 0 13px; border: 1px solid #d9e5d9; border-radius: 10px; background: #fff; color: var(--forest); font-size: 10px; font-weight: 750; text-decoration: none; transition: border-color .18s, box-shadow .18s, transform .18s; }
+    .new-record-link:hover { transform: translateY(-1px); border-color: #b6cfba; box-shadow: 0 5px 14px rgba(29,66,43,.08); }
+    .new-record-link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 19px; }
+    .stat-card { position: relative; display: flex; min-height: 100px; align-items: center; gap: 14px; overflow: hidden; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); box-shadow: 0 3px 12px rgba(30,52,38,.025); }
+    .stat-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 13px; background: #edf5ed; color: var(--forest); }
+    .stat-card:nth-child(2) .stat-icon { background: #f2f1e6; color: #8a7744; }
+    .stat-card:nth-child(3) .stat-icon { background: #edf0f7; color: #5b6f94; }
+    .stat-icon svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .stat-copy { min-width: 0; }
+    .stat-copy span { display: block; color: #78847a; font-size: 9px; font-weight: 650; }
+    .stat-copy strong { display: block; margin-top: 5px; color: #25352b; font-size: 20px; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+    .stat-copy small { display: block; margin-top: 3px; color: #9aa39b; font-size: 8px; }
+
+    .workspace-grid { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+    .panel { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 4px 18px rgba(30,52,38,.035); }
+    .form-panel { padding: 21px; transition: border-color .2s, box-shadow .2s; }
+    .form-panel.editing { border-color: #9abca0; box-shadow: 0 0 0 3px rgba(49,90,67,.08), 0 4px 18px rgba(30,52,38,.035); }
+    .section-heading { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 19px; }
+    .section-icon { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: #edf5ed; color: var(--forest); }
+    .section-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    h2 { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.025em; }
+    .form-note { margin: 5px 0 0; color: #89938b; font-size: 9px; line-height: 1.5; }
+    #student-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
+    .field { display: block; min-width: 0; margin-top: 0; }
+    .field > span { display: block; margin-bottom: 6px; color: #536157; font-size: 9px; font-weight: 750; }
+    .field input { width: 100%; height: 41px; padding: 0 11px; border: 1px solid #e1e8e2; border-radius: 9px; outline: none; background: #fcfdfb; color: var(--ink); font-size: 11px; transition: border-color .15s, box-shadow .15s, background .15s; }
+    .field input::placeholder { color: #adb6ae; }
+    .field input:focus { border-color: #7eaa88; background: #fff; box-shadow: 0 0 0 3px rgba(49,90,67,.09); }
+    .form-actions { display: flex; align-items: center; gap: 8px; }
+    .primary-button { display: flex; min-width: 135px; min-height: 42px; align-items: center; justify-content: center; gap: 8px; margin: 0; padding: 0 13px; border: 0; border-radius: 9px; background: var(--forest); color: #fff; font-size: 10px; font-weight: 750; white-space: nowrap; transition: background .16s, transform .16s, box-shadow .16s; }
+    .primary-button:hover { transform: translateY(-1px); background: #21513d; box-shadow: 0 7px 14px rgba(23,61,48,.15); }
+    .primary-button:active { transform: translateY(0); }
+    .primary-button:disabled { cursor: wait; opacity: .7; transform: none; }
+    .primary-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .secondary-button { min-height: 37px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #536157; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .secondary-button:hover { background: #f7faf7; }
+    .secondary-button[hidden] { display: none; }
+    .notice { grid-column: 1 / -1; min-height: 15px; margin: 0; color: #427350; font-size: 9px; line-height: 1.5; }
+    .notice.error { color: var(--red); }
+
+    .list-panel { min-height: 390px; }
+    .list-header { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 19px 20px; border-bottom: 1px solid #edf0ed; }
+    .list-heading .eyebrow { margin-bottom: 6px; font-size: 8px; }
+    .list-heading h2 { font-size: 15px; }
+    .list-heading p { margin: 5px 0 0; color: #929c94; font-size: 9px; }
+    .search-box { position: relative; display: block; width: min(420px, 50%); }
+    .search-box svg { position: absolute; top: 50%; left: 11px; width: 15px; height: 15px; transform: translateY(-50%); fill: none; stroke: #89968d; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .search-input { width: 100%; height: 36px; padding: 0 11px 0 33px; border: 1px solid #e3e9e3; border-radius: 9px; outline: none; background: #fbfcfa; color: var(--ink); font-size: 9px; transition: border-color .15s, box-shadow .15s; }
+    .search-input::placeholder { color: #9ba59d; }
+    .search-input:focus { border-color: #7eaa88; box-shadow: 0 0 0 3px rgba(49,90,67,.08); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 11px 15px; background: #fafbf9; color: #929c94; font-size: 8px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+    td { padding: 12px 15px; border-top: 1px solid #eff2ef; color: #58645b; font-size: 10px; vertical-align: middle; }
+    tbody tr { transition: background .14s; }
+    tbody tr:hover { background: #fbfcfa; }
+    .student-name { max-width: 220px; overflow: hidden; color: #28382e; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .course-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border: 1px solid #e7ece5; border-radius: 20px; background: #f6f8f4; color: #59675b; font-size: 8px; font-weight: 700; white-space: nowrap; }
+    .actions { display: flex; justify-content: flex-end; gap: 5px; }
+    .action-button { min-height: 27px; padding: 0 8px; border: 1px solid #e2e8e2; border-radius: 7px; background: #fff; color: #546258; font-size: 8px; font-weight: 700; transition: background .15s, border-color .15s; }
+    .action-button:hover { border-color: #cbd9cc; background: #f6faf6; }
+    .action-button.delete { color: #ad5550; }
+    .action-button.delete:hover { border-color: #edcfcd; background: #fff7f6; }
+    .empty-state { padding: 48px 18px; color: #8a958d; text-align: center; }
+    .empty-icon { display: grid; width: 43px; height: 43px; margin: 0 auto 12px; place-items: center; border-radius: 14px; background: var(--forest-soft); color: var(--forest); font-size: 21px; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: #37473b; font-size: 11px; }
+    .empty-state span { font-size: 9px; }
+    .loading { padding: 34px 18px; color: #839087; text-align: center; font-size: 10px; }
+
+    @media (max-width: 1120px) {
+      .app-shell { grid-template-columns: 214px minmax(0, 1fr); }
+      .sidebar { padding-right: 13px; padding-left: 13px; }
+      .main-content { padding-right: 27px; padding-left: 27px; }
+      .workspace-grid { gap: 13px; }
+      .form-panel { padding: 18px; }
+      th, td { padding-right: 11px; padding-left: 11px; }
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 76px minmax(0, 1fr); }
+      .sidebar { align-items: center; padding: 22px 9px 14px; }
+      .brand-lockup { justify-content: center; padding: 0; }
+      .brand-symbol { width: 42px; height: 42px; }
+      .brand-lockup > span:last-child, .nav-link span, .sidebar-user { display: none; }
+      .sidebar-rule { width: 39px; margin: 25px 0 22px; }
+      .sidebar-nav { width: 100%; }
+      .nav-link { justify-content: center; padding: 0; }
+      .nav-link svg { width: 19px; height: 19px; }
+      .main-content { padding-right: 23px; padding-left: 23px; }
+      #student-form { gap: 9px; }
+      .primary-button { min-width: 120px; padding: 0 9px; }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { display: block; }
+      .sidebar { position: static; display: flex; height: auto; flex-direction: row; justify-content: space-between; padding: 13px 18px; }
+      .brand-lockup { justify-content: flex-start; gap: 9px; }
+      .brand-symbol { width: 36px; height: 36px; border-radius: 11px; }
+      .brand-lockup > span:last-child { display: block; }
+      .brand-name { font-size: 12px; }
+      .brand-caption { font-size: 7px; }
+      .sidebar-rule { display: none; }
+      .sidebar-nav { display: flex; width: auto; gap: 5px; }
+      .nav-link { min-height: 35px; justify-content: center; gap: 7px; padding: 0 10px; }
+      .nav-link span { display: inline; font-size: 9px; }
+      .nav-link svg { width: 15px; height: 15px; }
+      .sidebar-spacer { display: none; }
+      .main-content { padding: 0 19px 35px; }
+      .topbar { min-height: 58px; }
+      .intro { padding: 27px 0 19px; }
+      #student-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .form-actions { grid-column: 1 / -1; justify-content: flex-end; }
+      .workspace-grid { gap: 13px; }
+      .form-panel { order: 0; }
+      .list-panel { order: 1; }
+    }
+
+    @media (max-width: 520px) {
+      .sidebar { padding: 12px 13px; }
+      .nav-link { width: 34px; min-height: 34px; padding: 0; }
+      .nav-link span { display: none; }
+      .nav-link svg { width: 17px; height: 17px; }
+      .main-content { padding-right: 13px; padding-left: 13px; }
+      .topbar-actions { gap: 8px; }
+      .logout-button { min-height: 33px; padding: 0 9px; font-size: 9px; }
+      .intro { align-items: flex-start; padding-top: 23px; }
+      h1 { font-size: 29px; }
+      .subtitle { max-width: 260px; font-size: 10px; }
+      .new-record-link { width: 37px; min-height: 37px; justify-content: center; overflow: hidden; padding: 0; font-size: 0; }
+      .new-record-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
+      .stats-grid { gap: 7px; margin-bottom: 12px; }
+      .stat-card { min-height: 85px; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; border-radius: 12px; }
+      .stat-icon { width: 28px; height: 28px; border-radius: 9px; }
+      .stat-icon svg { width: 15px; height: 15px; }
+      .stat-copy span { font-size: 8px; }
+      .stat-copy strong { display: inline-block; margin: 3px 4px 0 0; font-size: 16px; }
+      .stat-copy small { display: inline; font-size: 7px; }
+      .list-header { align-items: flex-start; flex-direction: column; padding: 16px; }
+      .search-box { width: 100%; }
+      .form-panel { padding: 17px; }
+      #student-form { grid-template-columns: 1fr; gap: 12px; }
+      .form-actions { grid-column: auto; justify-content: stretch; }
+      .primary-button, .secondary-button { flex: 1; }
+      .table-wrap { overflow-x: auto; }
+      table { min-width: 610px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand-lockup" href="/" aria-label="MVDT Express student workspace">
+        <span class="brand-symbol" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 19V5l8 8 8-8v14"></path><path d="M8 19v-4m8 4v-4"></path></svg>
+        </span>
+        <span><span class="brand-name">MVDT</span><span class="brand-caption">EXPRESS · STUDENT SERVICES</span></span>
+      </a>
+
+      <div class="sidebar-rule"></div>
+      <nav class="sidebar-nav" aria-label="Workspace navigation">
+        <a class="nav-link active" href="#students" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 9h8M8 13h5M8 17h3"></path></svg>
+          <span>Student directory</span>
+        </a>
+        <a class="nav-link" href="#student-form-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0m4-9v8m-4-4h8"></path></svg>
+          <span>Add a record</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-user">
+        <span class="user-copy"><strong>Administrator</strong><span>Student records</span></span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-actions">
+          <button class="logout-button" id="logout-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+            <span>Sign out</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <h1 id="page-title">Student management</h1>
+        </div>
+        <a class="new-record-link" href="#student-form-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"></path></svg>
+          Add a student
+        </a>
+      </section>
+
+      <section class="stats-grid" aria-label="Current directory summary">
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0m4-9v8m-4-4h8"></path></svg></span>
+          <span class="stat-copy"><span>Matching records</span><strong id="student-count">0</strong><small>in this view</small></span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"></path><circle cx="18" cy="15" r="3"></circle></svg></span>
+          <span class="stat-copy"><span>Courses</span><strong id="course-count">0</strong><small>represented</small></span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 12h.01M15 12h.01M9 15h.01M15 15h.01"></path></svg></span>
+          <span class="stat-copy"><span>Year levels</span><strong id="year-level-count">0</strong><small>represented</small></span>
+        </article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel form-panel" id="student-form-panel" aria-labelledby="form-title">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"></path></svg></span>
+            <span>
+              <h2 id="form-title">Add a student</h2>
+              <p class="form-note" id="form-note">Enter the student's details below.</p>
+            </span>
+          </div>
+          <form id="student-form">
+            <input type="hidden" id="student-id">
+            <label class="field" for="student-name">
+              <span>Full name</span>
+              <input id="student-name" name="name" type="text" maxlength="100" required>
+            </label>
+            <label class="field" for="student-email">
+              <span>Email address</span>
+              <input id="student-email" name="email" type="email" maxlength="100" required>
+            </label>
+            <label class="field" for="student-course">
+              <span>Course</span>
+              <input id="student-course" name="course" type="text" maxlength="50" required>
+            </label>
+            <label class="field" for="student-year-level">
+              <span>Year level</span>
+              <input id="student-year-level" name="yearLevel" type="number" min="1" step="1" required>
+            </label>
+            <div class="form-actions">
+              <button class="primary-button" id="submit-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"></path></svg>
+                <span>Add student</span>
+              </button>
+              <button class="secondary-button" id="cancel-edit" type="button" hidden>Cancel edit</button>
+            </div>
+            <p class="notice" id="notice" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel list-panel" id="students" aria-labelledby="list-title">
+          <div class="list-header">
+            <div class="list-heading">
+              <p class="eyebrow">Directory</p>
+              <h2 id="list-title">All students</h2>
+              <p>Search, review, or update a student record.</p>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <input class="search-input" id="student-search" type="search" placeholder="Search students..." aria-label="Search student records">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Student</th><th scope="col">Email</th><th scope="col">Course</th><th scope="col">Year level</th><th scope="col" aria-label="Actions"></th></tr>
+              </thead>
+              <tbody id="student-list">
+                <tr><td class="loading" colspan="5">Loading students…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.querySelector("#student-form");
+    const idInput = document.querySelector("#student-id");
+    const nameInput = document.querySelector("#student-name");
+    const emailInput = document.querySelector("#student-email");
+    const courseInput = document.querySelector("#student-course");
+    const yearLevelInput = document.querySelector("#student-year-level");
+    const formTitle = document.querySelector("#form-title");
+    const formNote = document.querySelector("#form-note");
+    const formPanel = document.querySelector(".form-panel");
+    const submitButton = document.querySelector("#submit-button");
+    const cancelButton = document.querySelector("#cancel-edit");
+    const notice = document.querySelector("#notice");
+    const studentList = document.querySelector("#student-list");
+    const studentCount = document.querySelector("#student-count");
+    const courseCount = document.querySelector("#course-count");
+    const yearLevelCount = document.querySelector("#year-level-count");
+    const searchInput = document.querySelector("#student-search");
+    const logoutButton = document.querySelector("#logout-button");
+    let searchTimer;
+    let latestLoad = 0;
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...options.headers },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (response.status === 401) window.location.assign("/login");
+      if (!response.ok) throw new Error(result.message || "Something went wrong.");
+      return result;
+    }
+
+    function showNotice(message, isError = false) {
+      notice.textContent = message;
+      notice.classList.toggle("error", isError);
+    }
+
+    function addCell(row, value, className = "") {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      if (className) cell.className = className;
+      row.appendChild(cell);
+      return cell;
+    }
+
+    function renderStudents(students, searchTerm = "") {
+      studentCount.textContent = students.length;
+      courseCount.textContent = new Set(students.map((student) => student.course).filter(Boolean)).size;
+      yearLevelCount.textContent = new Set(students.map((student) => student.yearLevel).filter((level) => level != null)).size;
+      studentList.replaceChildren();
+
+      if (students.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.innerHTML = '<div class="empty-state"><span class="empty-icon" aria-hidden="true">＋</span><strong>No students yet</strong><span>Add a student using the form to get started.</span></div>';
+        if (searchTerm) {
+          cell.querySelector("strong").textContent = "No matching students";
+          cell.querySelector(".empty-state span:last-child").textContent = "Try a different search term.";
+        }
+        row.appendChild(cell);
+        studentList.appendChild(row);
+        return;
+      }
+
+      students.forEach((student) => {
+        const row = document.createElement("tr");
+        const displayName = student.name || "Unknown student";
+        addCell(row, displayName, "student-name");
+        addCell(row, student.email || "—");
+
+        const courseCell = document.createElement("td");
+        const coursePill = document.createElement("span");
+        coursePill.className = "course-pill";
+        coursePill.textContent = student.course;
+        courseCell.appendChild(coursePill);
+        row.appendChild(courseCell);
+        addCell(row, student.yearLevel ?? "—");
+
+        const actionCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-button";
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => startEditing(student));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-button delete";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteStudent(student));
+
+        actions.append(editButton, deleteButton);
+        actionCell.appendChild(actions);
+        row.appendChild(actionCell);
+        studentList.appendChild(row);
+      });
+    }
+
+    async function loadStudents() {
+      const loadId = ++latestLoad;
+      const searchTerm = searchInput.value.trim();
+      studentList.innerHTML = '<tr><td class="loading" colspan="5">Loading students…</td></tr>';
+      try {
+        const query = searchTerm ? `?q=${encodeURIComponent(searchTerm)}` : "";
+        const students = await request(`/api/students${query}`);
+        if (loadId !== latestLoad) return;
+        renderStudents(students, searchTerm);
+      } catch (error) {
+        if (loadId !== latestLoad) return;
+        studentCount.textContent = "—";
+        courseCount.textContent = "—";
+        yearLevelCount.textContent = "—";
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.className = "loading";
+        cell.colSpan = 5;
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        studentList.replaceChildren(row);
+      }
+    }
+
+    function resetForm() {
+      form.reset();
+      idInput.value = "";
+      formTitle.textContent = "Add a student";
+      formNote.textContent = "Enter the student's details below.";
+      formPanel.classList.remove("editing");
+      submitButton.querySelector("span").textContent = "Add student";
+      cancelButton.hidden = true;
+      showNotice("");
+    }
+
+    function startEditing(student) {
+      idInput.value = student.id;
+      nameInput.value = student.name;
+      emailInput.value = student.email || "";
+      courseInput.value = student.course;
+      yearLevelInput.value = student.yearLevel ?? "";
+      formTitle.textContent = "Edit student";
+      formNote.textContent = `Updating student #${student.id}.`;
+      formPanel.classList.add("editing");
+      submitButton.querySelector("span").textContent = "Save changes";
+      cancelButton.hidden = false;
+      showNotice("");
+      nameInput.focus();
+      formPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function deleteStudent(student) {
+      if (!window.confirm(`Delete ${student.name}? This cannot be undone.`)) return;
+      try {
+        await request(`/api/students/${student.id}`, { method: "DELETE" });
+        if (idInput.value === String(student.id)) resetForm();
+        showNotice(`${student.name} was deleted.`);
+        await loadStudents();
+      } catch (error) {
+        showNotice(error.message, true);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const id = idInput.value;
+      const payload = {
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        course: courseInput.value.trim(),
+        yearLevel: yearLevelInput.value,
+      };
+      const isEditing = Boolean(id);
+      submitButton.disabled = true;
+      submitButton.querySelector("span").textContent = isEditing ? "Saving…" : "Adding…";
+      showNotice("");
+
+      try {
+        await request(isEditing ? `/api/students/${id}` : "/api/students", {
+          method: isEditing ? "PUT" : "POST",
+          body: JSON.stringify(payload),
+        });
+        resetForm();
+        showNotice(isEditing ? "Student details updated." : "Student added successfully.");
+        await loadStudents();
+      } catch (error) {
+        showNotice(error.message, true);
+      } finally {
+        submitButton.disabled = false;
+        submitButton.querySelector("span").textContent = idInput.value ? "Save changes" : "Add student";
+      }
+    });
+
+    cancelButton.addEventListener("click", resetForm);
+    logoutButton.addEventListener("click", async () => {
+      try {
+        await fetch("/logout", { method: "POST" });
+      } finally {
+        window.location.assign("/login");
+      }
+    });
+    searchInput.addEventListener("input", () => {
+      window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(loadStudents, 200);
+    });
+    loadStudents();
+  </script>
+</body>
+</html>
