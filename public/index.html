@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173d30">
-  <title>Student Management | MVDT Express</title>
+  <title>Student and Teacher Management | MVDT Express</title>
   <style>
     :root {
       color-scheme: light;
@@ -91,7 +91,7 @@
     .section-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     h2 { margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.025em; }
     .form-note { margin: 5px 0 0; color: #89938b; font-size: 9px; line-height: 1.5; }
-    #student-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
+    #student-form, #teacher-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
     .field { display: block; min-width: 0; margin-top: 0; }
     .field > span { display: block; margin-bottom: 6px; color: #536157; font-size: 9px; font-weight: 750; }
     .field input { width: 100%; height: 41px; padding: 0 11px; border: 1px solid #e1e8e2; border-radius: 9px; outline: none; background: #fcfdfb; color: var(--ink); font-size: 11px; transition: border-color .15s, box-shadow .15s, background .15s; }
@@ -158,7 +158,7 @@
       .nav-link { justify-content: center; padding: 0; }
       .nav-link svg { width: 19px; height: 19px; }
       .main-content { padding-right: 23px; padding-left: 23px; }
-      #student-form { gap: 9px; }
+      #student-form, #teacher-form { gap: 9px; }
       .primary-button { min-width: 120px; padding: 0 9px; }
     }
 
@@ -179,7 +179,7 @@
       .main-content { padding: 0 19px 35px; }
       .topbar { min-height: 58px; }
       .intro { padding: 27px 0 19px; }
-      #student-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #student-form, #teacher-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .form-actions { grid-column: 1 / -1; justify-content: flex-end; }
       .workspace-grid { gap: 13px; }
       .form-panel { order: 0; }
@@ -209,7 +209,7 @@
       .list-header { align-items: flex-start; flex-direction: column; padding: 16px; }
       .search-box { width: 100%; }
       .form-panel { padding: 17px; }
-      #student-form { grid-template-columns: 1fr; gap: 12px; }
+      #student-form, #teacher-form { grid-template-columns: 1fr; gap: 12px; }
       .form-actions { grid-column: auto; justify-content: stretch; }
       .primary-button, .secondary-button { flex: 1; }
       .table-wrap { overflow-x: auto; }
@@ -235,7 +235,15 @@
         </a>
         <a class="nav-link" href="#student-form-panel">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0m4-9v8m-4-4h8"></path></svg>
-          <span>Add a record</span>
+          <span>Add a student</span>
+        </a>
+        <a class="nav-link" href="#teachers">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 9h8M8 13h5M8 17h3"></path></svg>
+          <span>Teacher directory</span>
+        </a>
+        <a class="nav-link" href="#teacher-form-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0m4-9v8m-4-4h8"></path></svg>
+          <span>Add a teacher</span>
         </a>
       </nav>
 
@@ -342,6 +350,92 @@
           </div>
         </section>
       </div>
+
+      <section class="intro" aria-labelledby="teacher-page-title" id="teachers">
+        <div><h1 id="teacher-page-title">Teacher management</h1></div>
+        <a class="new-record-link" href="#teacher-form-panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"></path></svg>
+          Add a teacher
+        </a>
+      </section>
+
+      <section class="stats-grid" aria-label="Teacher directory summary">
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0m4-9v8m-4-4h8"></path></svg></span>
+          <span class="stat-copy"><span>Matching teachers</span><strong id="teacher-count">0</strong><small>in this view</small></span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"></path><circle cx="18" cy="15" r="3"></circle></svg></span>
+          <span class="stat-copy"><span>Departments</span><strong id="department-count">0</strong><small>represented</small></span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 19V9l6-4 6 4v10M9 12h.01M15 12h.01M9 15h.01M15 15h.01"></path></svg></span>
+          <span class="stat-copy"><span>Subjects</span><strong id="subject-count">0</strong><small>represented</small></span>
+        </article>
+      </section>
+
+      <div class="workspace-grid">
+        <section class="panel form-panel" id="teacher-form-panel" aria-labelledby="teacher-form-title">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"></path></svg></span>
+            <span>
+              <h2 id="teacher-form-title">Add a teacher</h2>
+              <p class="form-note" id="teacher-form-note">Enter the teacher's details below.</p>
+            </span>
+          </div>
+          <form id="teacher-form">
+            <input type="hidden" id="teacher-id">
+            <label class="field" for="teacher-name">
+              <span>Full name</span>
+              <input id="teacher-name" name="name" type="text" maxlength="100" required>
+            </label>
+            <label class="field" for="teacher-email">
+              <span>Email address</span>
+              <input id="teacher-email" name="email" type="email" maxlength="100" required>
+            </label>
+            <label class="field" for="teacher-department">
+              <span>Department</span>
+              <input id="teacher-department" name="department" type="text" maxlength="100" required>
+            </label>
+            <label class="field" for="teacher-subject">
+              <span>Subject</span>
+              <input id="teacher-subject" name="subject" type="text" maxlength="100" required>
+            </label>
+            <div class="form-actions">
+              <button class="primary-button" id="teacher-submit-button" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-7-7h14"></path></svg>
+                <span>Add teacher</span>
+              </button>
+              <button class="secondary-button" id="teacher-cancel-edit" type="button" hidden>Cancel edit</button>
+            </div>
+            <p class="notice" id="teacher-notice" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="teacher-list-title">
+          <div class="list-header">
+            <div class="list-heading">
+              <p class="eyebrow">Directory</p>
+              <h2 id="teacher-list-title">All teachers</h2>
+              <p>Search, review, or update a teacher record.</p>
+            </div>
+            <label class="search-box">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+              <input class="search-input" id="teacher-search" type="search" placeholder="Search teachers..." aria-label="Search teacher records">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Teacher</th><th scope="col">Email</th><th scope="col">Department</th><th scope="col">Subject</th><th scope="col" aria-label="Actions"></th></tr>
+              </thead>
+              <tbody id="teacher-list">
+                <tr><td class="loading" colspan="5">Loading teachers...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -366,6 +460,26 @@
     const logoutButton = document.querySelector("#logout-button");
     let searchTimer;
     let latestLoad = 0;
+
+    const teacherForm = document.querySelector("#teacher-form");
+    const teacherIdInput = document.querySelector("#teacher-id");
+    const teacherNameInput = document.querySelector("#teacher-name");
+    const teacherEmailInput = document.querySelector("#teacher-email");
+    const departmentInput = document.querySelector("#teacher-department");
+    const subjectInput = document.querySelector("#teacher-subject");
+    const teacherFormTitle = document.querySelector("#teacher-form-title");
+    const teacherFormNote = document.querySelector("#teacher-form-note");
+    const teacherFormPanel = document.querySelector("#teacher-form-panel");
+    const teacherSubmitButton = document.querySelector("#teacher-submit-button");
+    const teacherCancelButton = document.querySelector("#teacher-cancel-edit");
+    const teacherNotice = document.querySelector("#teacher-notice");
+    const teacherList = document.querySelector("#teacher-list");
+    const teacherCount = document.querySelector("#teacher-count");
+    const departmentCount = document.querySelector("#department-count");
+    const subjectCount = document.querySelector("#subject-count");
+    const teacherSearchInput = document.querySelector("#teacher-search");
+    let teacherSearchTimer;
+    let latestTeacherLoad = 0;
 
     async function request(url, options = {}) {
       const response = await fetch(url, {
@@ -446,6 +560,130 @@
         row.appendChild(actionCell);
         studentList.appendChild(row);
       });
+    }
+
+    function showTeacherNotice(message, isError = false) {
+      teacherNotice.textContent = message;
+      teacherNotice.classList.toggle("error", isError);
+    }
+
+    function renderTeachers(teachers, searchTerm = "") {
+      teacherCount.textContent = teachers.length;
+      departmentCount.textContent = new Set(teachers.map((teacher) => teacher.department).filter(Boolean)).size;
+      subjectCount.textContent = new Set(teachers.map((teacher) => teacher.subject).filter(Boolean)).size;
+      teacherList.replaceChildren();
+
+      if (teachers.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.innerHTML = '<div class="empty-state"><span class="empty-icon" aria-hidden="true">+</span><strong>No teachers yet</strong><span>Add a teacher using the form to get started.</span></div>';
+        if (searchTerm) {
+          cell.querySelector("strong").textContent = "No matching teachers";
+          cell.querySelector(".empty-state span:last-child").textContent = "Try a different search term.";
+        }
+        row.appendChild(cell);
+        teacherList.appendChild(row);
+        return;
+      }
+
+      teachers.forEach((teacher) => {
+        const row = document.createElement("tr");
+        addCell(row, teacher.name || "Unknown teacher", "student-name");
+        addCell(row, teacher.email || "—");
+
+        const departmentCell = document.createElement("td");
+        const departmentPill = document.createElement("span");
+        departmentPill.className = "course-pill";
+        departmentPill.textContent = teacher.department;
+        departmentCell.appendChild(departmentPill);
+        row.appendChild(departmentCell);
+        addCell(row, teacher.subject || "—");
+
+        const actionCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-button";
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => startEditingTeacher(teacher));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-button delete";
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteTeacher(teacher));
+
+        actions.append(editButton, deleteButton);
+        actionCell.appendChild(actions);
+        row.appendChild(actionCell);
+        teacherList.appendChild(row);
+      });
+    }
+
+    async function loadTeachers() {
+      const loadId = ++latestTeacherLoad;
+      const searchTerm = teacherSearchInput.value.trim();
+      teacherList.innerHTML = '<tr><td class="loading" colspan="5">Loading teachers...</td></tr>';
+      try {
+        const query = searchTerm ? `?q=${encodeURIComponent(searchTerm)}` : "";
+        const teachers = await request(`/api/teachers${query}`);
+        if (loadId !== latestTeacherLoad) return;
+        renderTeachers(teachers, searchTerm);
+      } catch (error) {
+        if (loadId !== latestTeacherLoad) return;
+        teacherCount.textContent = "—";
+        departmentCount.textContent = "—";
+        subjectCount.textContent = "—";
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.className = "loading";
+        cell.colSpan = 5;
+        cell.textContent = error.message;
+        row.appendChild(cell);
+        teacherList.replaceChildren(row);
+      }
+    }
+
+    function resetTeacherForm() {
+      teacherForm.reset();
+      teacherIdInput.value = "";
+      teacherFormTitle.textContent = "Add a teacher";
+      teacherFormNote.textContent = "Enter the teacher's details below.";
+      teacherFormPanel.classList.remove("editing");
+      teacherSubmitButton.querySelector("span").textContent = "Add teacher";
+      teacherCancelButton.hidden = true;
+      showTeacherNotice("");
+    }
+
+    function startEditingTeacher(teacher) {
+      teacherIdInput.value = teacher.id;
+      teacherNameInput.value = teacher.name;
+      teacherEmailInput.value = teacher.email || "";
+      departmentInput.value = teacher.department;
+      subjectInput.value = teacher.subject;
+      teacherFormTitle.textContent = "Edit teacher";
+      teacherFormNote.textContent = `Updating teacher #${teacher.id}.`;
+      teacherFormPanel.classList.add("editing");
+      teacherSubmitButton.querySelector("span").textContent = "Save changes";
+      teacherCancelButton.hidden = false;
+      showTeacherNotice("");
+      teacherNameInput.focus();
+      teacherFormPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    async function deleteTeacher(teacher) {
+      if (!window.confirm(`Delete ${teacher.name}? This cannot be undone.`)) return;
+      try {
+        await request(`/api/teachers/${teacher.id}`, { method: "DELETE" });
+        if (teacherIdInput.value === String(teacher.id)) resetTeacherForm();
+        showTeacherNotice(`${teacher.name} was deleted.`);
+        await loadTeachers();
+      } catch (error) {
+        showTeacherNotice(error.message, true);
+      }
     }
 
     async function loadStudents() {
@@ -542,6 +780,36 @@
     });
 
     cancelButton.addEventListener("click", resetForm);
+    teacherForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const id = teacherIdInput.value;
+      const payload = {
+        name: teacherNameInput.value.trim(),
+        email: teacherEmailInput.value.trim(),
+        department: departmentInput.value.trim(),
+        subject: subjectInput.value.trim(),
+      };
+      const isEditing = Boolean(id);
+      teacherSubmitButton.disabled = true;
+      teacherSubmitButton.querySelector("span").textContent = isEditing ? "Saving..." : "Adding...";
+      showTeacherNotice("");
+
+      try {
+        await request(isEditing ? `/api/teachers/${id}` : "/api/teachers", {
+          method: isEditing ? "PUT" : "POST",
+          body: JSON.stringify(payload),
+        });
+        resetTeacherForm();
+        showTeacherNotice(isEditing ? "Teacher details updated." : "Teacher added successfully.");
+        await loadTeachers();
+      } catch (error) {
+        showTeacherNotice(error.message, true);
+      } finally {
+        teacherSubmitButton.disabled = false;
+        teacherSubmitButton.querySelector("span").textContent = teacherIdInput.value ? "Save changes" : "Add teacher";
+      }
+    });
+    teacherCancelButton.addEventListener("click", resetTeacherForm);
     logoutButton.addEventListener("click", async () => {
       try {
         await fetch("/logout", { method: "POST" });
@@ -553,7 +821,12 @@
       window.clearTimeout(searchTimer);
       searchTimer = window.setTimeout(loadStudents, 200);
     });
+    teacherSearchInput.addEventListener("input", () => {
+      window.clearTimeout(teacherSearchTimer);
+      teacherSearchTimer = window.setTimeout(loadTeachers, 200);
+    });
     loadStudents();
+    loadTeachers();
   </script>
 </body>
 </html>

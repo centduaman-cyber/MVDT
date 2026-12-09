@@ -11,6 +11,7 @@ const mongoose = require('mongoose');
 const path = require('path');
 const Student = require('./models/Student');
 const studentRoutes = require('./routes/studentRoute');
+const teacherRoutes = require('./routes/teacherRoute');
 const {
     clearAuthCookie,
     isAuthenticated,
@@ -62,6 +63,7 @@ app.post('/logout', (req, res) => {
 app.use(requireAuth);
 
 app.use('/api/students', studentRoutes);
+app.use('/api/teachers', teacherRoutes);
 
 app.get('/', (req, res, next) => {
     res.sendFile(studentPage, (error) => {
@@ -128,13 +130,13 @@ async function startServer() {
 
     const port = Number(process.env.PORT) || 3000;
     return app.listen(port, '0.0.0.0', () => {
-        console.log(`Student API is listening on port ${port}`);
+        console.log(`MVDT Express is listening on port ${port}`);
     });
 }
 
 if (require.main === module) {
     startServer().catch((error) => {
-        console.error(`Unable to start Student API: ${error.message}`);
+        console.error(`Unable to start MVDT Express: ${error.message}`);
         process.exitCode = 1;
     });
 }

@@ -1,6 +1,10 @@
 # MVDT Express
 
-Student record management app built with Express and MongoDB.
+Student and teacher record management app built with Express and MongoDB.
+
+The authenticated workspace supports create, search, update, and delete operations for both directories. Student records are stored in the `students` collection and teacher records in the `teachers` collection of `StudentDB`.
+
+The teacher API is available at `/api/teachers` and supports `GET`, `POST`, `GET /:id`, `PUT /:id`, and `DELETE /:id`. Teacher records require `name`, `email`, `department`, and `subject`; teacher email addresses must be unique.
 
 ## Run locally
 
@@ -30,4 +34,4 @@ The app selects the `StudentDB` database. Keep `.env` out of Git; it is ignored 
 3. In Render, create a Blueprint from this repository and select `render.yaml`.
 4. Enter `MONGODB_URI`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` when prompted. Render generates `AUTH_SECRET`.
 
-The Blueprint uses the Singapore region and the free web service plan. A first start against an empty database adds the sample student defined in `app.js`.
+The Blueprint uses the Singapore region and the free web service plan. A first start against an empty database adds the sample student defined in `app.js`. The `teachers` collection is used when teacher records are added.
